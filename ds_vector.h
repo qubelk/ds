@@ -1,0 +1,71 @@
+#ifndef DS_VECTOR_H_
+#define DS_VECTOR_H_
+
+#include <assert.h>
+#include <stdlib.h>
+
+/*
+ * Meta data for vector, where vector is just a pointer.
+ * Meta data stores before actual data in memory, it's look like this.
+ * [Count, Capacity][Data]
+ *                  ^ -- your pointer.
+ * To do this trick, need to cast data pointer to pointer to MetaData,
+ *	and do pointer arithmetic.
+ */ 
+typedef struct {
+	size_t count;
+	size_t capacity;
+} Ds__VectorMeta_;
+
+/*
+ * Macro for code readability.
+ *	Ds_Vector(int) vec;, more readable than int* vec;
+ */
+#define Ds_Vector(T) T*
+
+#define DS_VECTOR_INIT_CAPACITY 64
+
+/*
+ * Push item to vector back.
+ * It auto initialize vector if it NULL.
+ * Example:
+ *	```c
+ *		Ds_Vector(int) vec;
+ *		for (size_t i = 0; i < 5; ++i) {
+ *			ds_vector_push(vec, i + 1);
+ *		}
+ *	```
+ */
+#define ds_vector_push(vec, item)                                       \
+	do {                                                            \
+		if (vec == NULL) {                                      \
+			Ds__VectorMeta_* meta = calloc(                 \
+				1,                                      \
+				sizeof(Ds__VectorMeta_) *               \
+				DS_VECTOR_INIT_CAPACITY *               \
+				sizeof(*vec)                            \
+			);                                              \
+			assert(meta != NULL && "Not enough memory :("); \
+                                                                        \
+			meta->count = 0;                                \
+			meta->capacity = DS_VECTOR_INIT_CAPACITY;       \
+			vec = (void*)(meta + 1);                        \
+		}                                                       \
+                                                                        \
+		Ds__VectorMeta_* meta = (Ds__VectorMeta_*)(vec) - 1;    \
+		if (meta->count >= meta->capacity) {                    \
+			meta->capacity *= 2;                            \
+			meta = realloc(                                 \
+				meta,                                   \
+				sizeof(*meta) *                         \
+				meta->capacity *                        \
+				sizeof(*vec)                            \
+			);                                              \
+			vec = (void*)(meta + 1);                        \
+		}                                                       \
+                                                                        \
+		(vec)[meta->count++] = (item);                          \
+	} while (0)
+
+#endif // DS_VECTOR_H_
+
