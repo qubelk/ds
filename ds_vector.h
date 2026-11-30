@@ -67,5 +67,20 @@ typedef struct {
 		(vec)[meta->count++] = (item);                          \
 	} while (0)
 
+/*
+ * So if we can't get length as field, we use macro.
+ * Example:
+ *	```c
+ *		Ds_Vector(int) vec;
+ *
+ *		// Some pushing...
+ *
+ *		for (size_t i = 0; i < ds_vector_length(vec); ++i) {
+ *			printf("%d\n", vec[i]);
+ *		}
+ *	```
+ */
+#define ds_vector_length(vec) ((Ds__VectorMeta_*)(vec) - 1)->count \
+
 #endif // DS_VECTOR_H_
 
