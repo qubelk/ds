@@ -47,9 +47,9 @@ typedef struct {
 			);                                              \
 			assert(meta != NULL && "Not enough memory :("); \
                                                                         \
-			meta->count = 0;                                \
+			meta->count    = 0;                             \
 			meta->capacity = DS_VECTOR_INIT_CAPACITY;       \
-			vec = (void*)(meta + 1);                        \
+			vec            = (void*)(meta + 1);             \
 		}                                                       \
                                                                         \
 		Ds__VectorMeta_* meta = (Ds__VectorMeta_*)(vec) - 1;    \
