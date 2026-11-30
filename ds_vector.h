@@ -80,7 +80,19 @@ typedef struct {
  *		}
  *	```
  */
-#define ds_vector_length(vec) ((Ds__VectorMeta_*)(vec) - 1)->count \
+#define ds_vector_length(vec) ((Ds__VectorMeta_*)(vec) - 1)->count
+
+/*
+ * Strip `ds` prefix of api if you want.
+ * Striped only "public" api.
+ */
+#ifdef DS_VECTOR_STRIP_PREFIX
+
+#define Vector Ds_Vector
+#define vector_push ds_vector_push
+#define vector_length ds_vector_length
+
+#endif DS_VECTOR_STRIP_PREFIX
 
 #endif // DS_VECTOR_H_
 
