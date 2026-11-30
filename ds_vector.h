@@ -92,7 +92,7 @@ typedef struct {
 #define vector_push ds_vector_push
 #define vector_length ds_vector_length
 
-#endif DS_VECTOR_STRIP_PREFIX
+#endif // DS_VECTOR_STRIP_PREFIX
 
 #endif // DS_VECTOR_H_
 
