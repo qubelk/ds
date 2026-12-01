@@ -42,6 +42,17 @@ void test_vector_insert(void) {
 	assert(vec.data[0] == 1);
 	assert(vec.length == 1);
 	assert(vec.capacity == DS_VECTOR_INIT_CAPACITY);
+	vector_free(vec);
+}
+
+void test_vector_reserve(void) {
+	Vector(int) vec = {0};
+	vector_reserve(vec, 128);
+
+	assert(vec.data[0] == 0);
+	assert(vec.length == 0);
+	assert(vec.capacity == 128);
+	vector_free(vec);
 }
 
 int main(void) {
@@ -49,6 +60,7 @@ int main(void) {
 	test_vector_push_with_realloc();
 	test_vector_pop();
 	test_vector_insert();
+	test_vector_reserve();
 
 	return 0;
 }
