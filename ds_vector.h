@@ -30,7 +30,7 @@
 			);                                                    \
 			assert((vec).data != NULL && "Not enough memory :("); \
                                                                               \
-			(vec).length    = 0;                                  \
+			(vec).length   = 0;                                   \
 			(vec).capacity = DS_VECTOR_INIT_CAPACITY;             \
 		}                                                             \
                                                                               \
@@ -69,15 +69,39 @@
 	} while (0)
 
 /*
+ * Insert value into index in vector,
+ * its init vector by default capacity if data is NULL.
+ * abort() if index >= capacity.
+ */
+#define ds_vector_insert(vec, index, value)                                   \
+	do {                                                                  \
+		if ((vec).data == NULL) {                                     \
+			(vec).data = calloc(                                  \
+				DS_VECTOR_INIT_CAPACITY,                      \
+				sizeof(*(vec).data)                           \
+			);                                                    \
+                                                                              \
+			assert((vec).data != NULL && "Not enough memory :("); \
+			(vec).length = 0;                                     \
+			(vec).capacity = DS_VECTOR_INIT_CAPACITY;             \
+		}                                                             \
+                                                                              \
+		assert((index) < (vec).capacity && "Index out of bound");    \
+		(vec).data[(index)] = (value);                                \
+		(vec).length++;                                               \
+	} while (0)
+
+/*
  * Strip `ds` prefix of api if you want.
  * Striped only "public" api.
  */
 #ifdef DS_VECTOR_STRIP_PREFIX
 
-#define Vector      Ds_Vector
-#define vector_push ds_vector_push
-#define vector_pop  ds_vector_pop
-#define vector_free ds_vector_free
+#define Vector        Ds_Vector
+#define vector_push   ds_vector_push
+#define vector_pop    ds_vector_pop
+#define vector_free   ds_vector_free
+#define vector_insert ds_vector_insert
 
 #endif // DS_VECTOR_STRIP_PREFIX
 

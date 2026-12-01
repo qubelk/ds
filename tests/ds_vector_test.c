@@ -35,10 +35,20 @@ void test_vector_pop(void) {
 	vector_free(vec);
 }
 
+void test_vector_insert(void) {
+	Vector(int) vec = {0};
+	vector_insert(vec, 0, 1);
+
+	assert(vec.data[0] == 1);
+	assert(vec.length == 1);
+	assert(vec.capacity == DS_VECTOR_INIT_CAPACITY);
+}
+
 int main(void) {
 	test_vector_push();
 	test_vector_push_with_realloc();
 	test_vector_pop();
+	test_vector_insert();
 
 	return 0;
 }
