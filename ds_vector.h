@@ -67,6 +67,20 @@ typedef struct {
 	} while (0)
 
 /*
+ * Vector pop in this case is just decrement a count,
+ * that vector_push() can reuse allocated memory.
+ * Example:
+ *	```c
+ *		Vector(int) vec = 0;
+ *
+ *		ds_vector_push(vec, 1);
+ *		int value = ds_vector_pop(vec);
+ *	```
+ */
+#define ds_vector_pop(vec) \
+	(vec)[--(((Ds__VectorMeta_*)(vec) - 1)->count)]
+
+/*
  * So if we can't get length or capacity as field, we use macro.
  * Example:
  *	```c
@@ -90,6 +104,7 @@ typedef struct {
 
 #define Vector          Ds_Vector
 #define vector_push     ds_vector_push
+#define vector_pop      ds_vector_pop
 #define vector_length   ds_vector_length
 #define vector_capacity ds_vector_capacity
 

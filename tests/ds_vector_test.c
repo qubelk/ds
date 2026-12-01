@@ -1,6 +1,7 @@
 #define DS_VECTOR_STRIP_PREFIX
 #include "ds_vector.h"
 #include <assert.h>
+#include <stdio.h>
 
 void test_vector_push(void) {
 	Vector(int) vec = 0;
@@ -15,6 +16,18 @@ void test_vector_push_with_realloc(void) {
 	}
 
 	assert(vec[DS_VECTOR_INIT_CAPACITY] == DS_VECTOR_INIT_CAPACITY + 1);
+}
+
+void test_vector_pop(void) {
+	Vector(int) vec = 0;
+	vector_push(vec, 1);
+	assert(vector_length(vec) == 1);
+	assert(vector_capacity(vec) == DS_VECTOR_INIT_CAPACITY);
+
+	int value = vector_pop(vec);
+	assert(value == 1);
+	assert(vector_length(vec) == 0);
+	assert(vector_capacity(vec) == DS_VECTOR_INIT_CAPACITY);
 }
 
 void test_vector_length(void) {
@@ -39,6 +52,7 @@ void test_vector_capacity(void) {
 int main(void) {
 	test_vector_push();
 	test_vector_push_with_realloc();
+	test_vector_pop();
 	test_vector_length();
 	test_vector_capacity();
 
