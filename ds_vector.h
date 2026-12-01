@@ -6,7 +6,7 @@
 /*
  * Macro for "generic" vector.
  */
-#define Ds_Vector(T) struct { (T)* data; size_t count; size_t capacity; }
+#define Ds_Vector(T) struct { T* data; size_t length; size_t capacity; }
 
 #define DS_VECTOR_INIT_CAPACITY 64
 
@@ -30,11 +30,11 @@
 			);                                                    \
 			assert((vec).data != NULL && "Not enough memory :("); \
                                                                               \
-			(vec).count    = 0;                                   \
+			(vec).length    = 0;                                  \
 			(vec).capacity = DS_VECTOR_INIT_CAPACITY;             \
 		}                                                             \
                                                                               \
-		if ((vec).count >= (vec).capacity) {                          \
+		if ((vec).length >= (vec).capacity) {                         \
 			(vec).capacity *= 2;                                  \
 			(vec).data = realloc(                                 \
 				(vec).data,                                   \
@@ -43,11 +43,11 @@
 			);                                                    \
 		}                                                             \
                                                                               \
-		(vec).data[(vec).count++] = (item);                           \
+		(vec).data[(vec).length++] = (item);                          \
 	} while (0)
 
 /*
- * Vector pop in this case is just decrement a count,
+ * Vector pop in this case is just decrement a length,
  * that vector_push() can reuse allocated memory.
  * Example:
  *	```c
@@ -57,7 +57,7 @@
  *		int value = ds_vector_pop(vec);
  *	```
  */
-#define ds_vector_pop(vec) (vec)[--((vec).count)]
+#define ds_vector_pop(vec) (vec).data[--((vec).length)]
 
 /*
  * Free vector data, nothing to say.  
