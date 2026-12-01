@@ -1,7 +1,6 @@
 #ifndef DS_VECTOR_H_
 #define DS_VECTOR_H_
 
-#include <assert.h>
 #include <stdlib.h>
 
 /*
@@ -68,10 +67,10 @@ typedef struct {
 	} while (0)
 
 /*
- * So if we can't get length as field, we use macro.
+ * So if we can't get length or capacity as field, we use macro.
  * Example:
  *	```c
- *		Ds_Vector(int) vec;
+ *		Ds_Vector(int) vec = NULL;
  *
  *		// Some pushing...
  *
@@ -80,7 +79,8 @@ typedef struct {
  *		}
  *	```
  */
-#define ds_vector_length(vec) ((Ds__VectorMeta_*)(vec) - 1)->count
+#define ds_vector_length(vec)   ((Ds__VectorMeta_*)(vec) - 1)->count
+#define ds_vector_capacity(vec) ((Ds__VectorMeta_*)(vec) - 1)->capacity
 
 /*
  * Strip `ds` prefix of api if you want.
@@ -88,9 +88,10 @@ typedef struct {
  */
 #ifdef DS_VECTOR_STRIP_PREFIX
 
-#define Vector Ds_Vector
-#define vector_push ds_vector_push
-#define vector_length ds_vector_length
+#define Vector          Ds_Vector
+#define vector_push     ds_vector_push
+#define vector_length   ds_vector_length
+#define vector_capacity ds_vector_capacity
 
 #endif // DS_VECTOR_STRIP_PREFIX
 

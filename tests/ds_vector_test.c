@@ -20,14 +20,27 @@ void test_vector_push_with_realloc(void) {
 void test_vector_length(void) {
 	Vector(int) vec = 0;
 	vector_push(vec, 1);
-	
+
 	assert(vector_length(vec) == 1);
+}
+
+void test_vector_capacity(void) {
+	Vector(int) vec = 0;
+	vector_push(vec, 1);
+	assert(vector_capacity(vec) == DS_VECTOR_INIT_CAPACITY);
+
+	for (size_t i = 0; i < DS_VECTOR_INIT_CAPACITY+1; ++i) {
+		vector_push(vec, i+1);
+	}
+
+	assert(vector_capacity(vec) == DS_VECTOR_INIT_CAPACITY * 2);
 }
 
 int main(void) {
 	test_vector_push();
 	test_vector_push_with_realloc();
 	test_vector_length();
+	test_vector_capacity();
 
 	return 0;
 }
