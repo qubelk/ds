@@ -15,7 +15,9 @@ Ds_Vector(Type); // Macro for readability.
 ds_vector_free(vec); // Free vector data.
 
 ds_vector_push(vec, value); // Push back value into vec, its auto init vec of its NULL.
+ds_vector_insert(vec, index, value) // Insert value by index in vec.
 ds_vector_pop(vec); // Pop value from back of vec, return poped value.
+ds_vector_reserve(vec, cap); // Reserve capacity for vec.
 ```
 
 You can define `DS_VECTOR_STRIP_PREFIX` to string `ds_` prefix of all vector api.
