@@ -97,6 +97,16 @@ typedef struct {
 #define ds_vector_capacity(vec) ((Ds__VectorMeta_*)(vec) - 1)->capacity
 
 /*
+ * Free vector data, nothing to say.  
+ */
+#define ds_vector_free(vec)                                                \
+	do {                                                               \
+		assert(vec != NULL && "Get NULL vector in vector_free()"); \
+		Ds__VectorMeta_* meta = ((Ds__VectorMeta_*)(vec) - 1);     \
+		free(meta);                                                \
+	} while (0)
+
+/*
  * Strip `ds` prefix of api if you want.
  * Striped only "public" api.
  */
@@ -107,6 +117,7 @@ typedef struct {
 #define vector_pop      ds_vector_pop
 #define vector_length   ds_vector_length
 #define vector_capacity ds_vector_capacity
+#define vector_free     ds_vector_free
 
 #endif // DS_VECTOR_STRIP_PREFIX
 
