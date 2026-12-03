@@ -9,6 +9,8 @@
 #define HMAPI static inline
 #endif // HMAPI
 
+#define HASHMAP_INIT_CAPACITY 64
+
 /*
  * Private Linked List node for buckets.
  */
@@ -33,6 +35,7 @@ HMAPI void* hashmap__get(MapBase_* base, const char* key);
 HMAPI void  hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size
 );
+HMAPI void hashmap__free(MapBase_* base);
 
 #endif // DS_HASHMAP_H_
 
@@ -45,9 +48,15 @@ HMAPI void  hashmap__set(
 #ifdef HASHMAP_IMPLEMENTATION
 
 struct MapNode_ {
-	size_t    hash;
-	void*     value;
-	MapNode_* next;
+	size_t hash;
+
+	/*
+	 * Key need for strcmp if hash has collision.
+	 * I really couldn't come up anything better.
+	 */
+	const char* key;
+	void*       value;
+	MapNode_*   next;
 };
 
 HMAPI size_t hashmap__hash(const char* s) {
@@ -64,8 +73,13 @@ HMAPI size_t hashmap__hash_to_index(const MapBase_* base, size_t hash) {
 }
 
 HMAPI MapNode_* hashmap__alloc_node(const char* key, void* value, size_t value_size) {
-	MapNode_* node = malloc(sizeof(*node) * value_size);
+	MapNode_* node = malloc(sizeof(*node));
 	assert(node != NULL && "Not enough memory :(");
+
+	node->value = malloc(value_size);
+	assert(node->value != NULL && "Not enough memory :(");
+
+	node->key = key;
 
 	size_t hash = hashmap__hash(key);
 	node->hash = hash;
@@ -81,14 +95,108 @@ HMAPI void hashmap__push_node(MapBase_* base, MapNode_* node) {
 	base->buckets[index] = node;
 }
 
-HMAPI void* hashmap_get_(MapBase_* base, const char* key) {
-	
+HMAPI MapNode_* hashmap__chain(MapBase_* base) {
+	MapNode_* chain = NULL;
+	for (size_t i = 0; i < base->buckets_count; ++i) {
+		MapNode_* curr = base->buckets[i];
+		while (curr != NULL) {
+			MapNode_* next = curr->next;
+			curr->next = chain;
+			chain = curr;
+			curr = next;
+		}
+	}
+
+	return chain;
 }
 
-HMAPI void hashmap_set_(
+HMAPI void hashmap__resize(MapBase_* base, size_t capacity) {
+	MapNode_* data = hashmap__chain(base);
+
+	base->buckets = realloc(base->buckets, sizeof(*base->buckets) * capacity);
+	assert(base->buckets != NULL && "Not enough memory :(");
+
+	memset(base->buckets, 0, sizeof(*base->buckets) * capacity);
+	base->buckets_count = capacity;
+
+	MapNode_* curr = data;
+	while (curr != NULL) {
+		MapNode_* next = curr->next;
+		hashmap__push_node(base, curr);
+		curr = next;
+	}
+}
+
+HMAPI MapNode_* hashmap__get_node(MapBase_* base, const char* key) {
+	if (base->buckets == NULL) {
+		return NULL;
+	}
+
+	size_t hash = hashmap__hash(key);
+	size_t index = hashmap__hash_to_index(base, hash);
+
+	MapNode_* node = base->buckets[index];
+	while (node != NULL) {
+		if (node->hash == hash && strcmp(node->key, key) == 0) {
+			return node;
+		}
+
+		node = node->next;
+	}
+
+	return NULL;
+}
+
+HMAPI void* hashmap__get(MapBase_* base, const char* key) {
+	MapNode_* node = hashmap__get_node(base, key);
+	return node != NULL ? node->value : NULL;
+}
+
+HMAPI void hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size
 ) {
-	
+	if (base->buckets == NULL) {
+		size_t cap = base->buckets_count != 0 
+			? base->buckets_count
+			: HASHMAP_INIT_CAPACITY;
+
+		base->buckets = calloc(
+			cap,
+			sizeof(*base->buckets)
+		);
+
+		base->buckets_count = cap;
+		base->nodes_count = 0;
+	}
+
+	MapNode_* node = hashmap__get_node(base, key);
+	if (node != NULL) {
+		memcpy(node->value, value, value_size);
+		return;
+	}
+
+	if (base->nodes_count >= base->buckets_count) {
+		size_t capacity = base->buckets_count * 2;
+		hashmap__resize(base, capacity);
+	}
+
+	node = hashmap__alloc_node(key, value, value_size);
+	hashmap__push_node(base, node);
+	base->nodes_count++;
+}
+
+HMAPI void hashmap__free(MapBase_* base) {
+	for (size_t i = 0; i < base->buckets_count; ++i) {
+		MapNode_* curr = base->buckets[i];
+		while (curr != NULL) {
+			MapNode_* next = curr->next;
+			free(curr->value);
+			free(curr);
+			curr = next;
+		}
+	}
+
+	free(base->buckets);
 }
 
 #endif // DS_HASHMAP_IMPLEMENTATION
