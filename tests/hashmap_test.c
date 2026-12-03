@@ -22,9 +22,68 @@ void test_hashmap__alloc_node(void) {
 	assert(*((int*)node->value) == value);
 }
 
+void test_hashmap__push_node(void) {
+	MapBase_ base = {
+		.buckets = calloc(10, sizeof(*base.buckets)),
+		.buckets_count = 10,
+		.nodes_count = 0,
+	};
+
+	int value = 5;
+	const char* key = "Hello, World!";
+	MapNode_* node = hashmap__alloc_node(key, &value, sizeof(value));
+	hashmap__push_node(&base, node);
+	size_t index = hashmap__hash_to_index(&base, hashmap__hash(key));
+
+	assert(base.buckets[index] != NULL);
+}
+
+void test_hashmap__get(void) {
+	MapBase_ base = {
+		.buckets = calloc(10, sizeof(*base.buckets)),
+		.buckets_count = 10,
+		.nodes_count = 0,
+	};
+
+	int value = 5;
+	const char* key = "Hello, World!";
+	MapNode_* node = hashmap__alloc_node(key, &value, sizeof(value));
+	hashmap__push_node(&base, node);
+
+	int* v = hashmap__get(&base, key);
+	assert(v != NULL);
+	assert(*v == 5);
+}
+
+void test_hashmap__set(void) {
+	MapBase_ base = {0};
+
+	int value = 5;
+	const char* key = "Hello, World!";
+	hashmap__set(&base, key, &value, sizeof(value));
+
+	int* v = hashmap__get(&base, key);
+	assert(v != NULL);
+	assert(*v == 5);
+	assert(base.nodes_count == 1);
+	assert(base.buckets_count == HASHMAP_INIT_CAPACITY);
+
+	value = 15;
+	hashmap__set(&base, key, &value, sizeof(value));
+
+	v = hashmap__get(&base, key);
+	assert(v != NULL);
+	assert(*v == 15);
+	assert(base.nodes_count == 1);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
 	test_hashmap__alloc_node();
+	test_hashmap__push_node();
+	test_hashmap__get();
+	test_hashmap__set();
+
 	return 0;
 }
 
