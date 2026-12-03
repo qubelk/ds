@@ -14,10 +14,18 @@ Current vector api is:
 Ds_Vector(Type); // Macro for readability.
 ds_vector_free(vec); // Free vector data.
 
-ds_vector_push(vec, value); // Push back value into vec, its auto init vec of its NULL.
+// Push back value into vec, its auto init vec if its NULL.
+ds_vector_push(vec, value)
 ds_vector_insert(vec, index, value) // Insert value by index in vec.
 ds_vector_pop(vec); // Pop value from back of vec, return poped value.
 ds_vector_reserve(vec, cap); // Reserve capacity for vec.
+
+/*
+ * Find value in vector data, modify index param,
+ * `index` be valid if value exists, and -1 if value not exists.
+ * So pass index as unsigned or size_t is undefined behavior. 
+ */
+ds_vector_find(vec, value, index);
 ```
 
 You can define `DS_VECTOR_STRIP_PREFIX` to string `ds_` prefix of all vector api.

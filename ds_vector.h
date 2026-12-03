@@ -74,7 +74,8 @@
  */
 #define ds_vector_free(vec)                                                            \
 	do {                                                                           \
-		assert((vec).data != NULL && "Get NULL vector data in vector_free()"); \
+		assert((vec).data != NULL &&                                           \
+			"Get NULL vector data in vector_free()");                      \
 		free((vec).data);                                                      \
 	} while (0)
 
@@ -96,17 +97,40 @@
 	} while (0)
 
 /*
+ * Find element in vector.
+ * Modify `index` by valid index if `value` exists, else -1.
+ */
+#define ds_vector_find(vec, value, index)                                           \
+	do {                                                                        \
+		assert((vec).data != NULL &&                                        \
+			"Get NULL vector data in ds_vector_find()");                \
+                                                                                    \
+		bool found = false;                                                 \
+		for (size_t i = 0; i < vec.length; ++i) {                           \
+			if (vec.data[i] == value) {                                 \
+				index = i;                                          \
+				found = true;                                       \
+			}                                                           \
+		}                                                                   \
+                                                                                    \
+		if (!found) {                                                       \
+			index = -1;                                                 \
+		}                                                                   \
+	} while (0)
+
+/*
  * Strip `ds` prefix of api if you want.
  * Striped only "public" api.
  */
 #ifdef DS_VECTOR_STRIP_PREFIX
 
 #define Vector         Ds_Vector
+#define vector_reserve ds_vector_reserve
 #define vector_push    ds_vector_push
 #define vector_pop     ds_vector_pop
 #define vector_free    ds_vector_free
 #define vector_insert  ds_vector_insert
-#define vector_reserve ds_vector_reserve
+#define vector_find    ds_vector_find
 
 #endif // DS_VECTOR_STRIP_PREFIX
 
