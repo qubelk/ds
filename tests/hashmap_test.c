@@ -1,7 +1,6 @@
 #define HASHMAP_IMPLEMENTATION
 #include "hashmap.h"
 
-// hashmap__hash_to_index
 void test_hashmap__hash_to_index(void) {
 	MapBase_ base = {
 		.buckets       = NULL,
@@ -14,8 +13,18 @@ void test_hashmap__hash_to_index(void) {
 	assert(index < 10);
 }
 
+void test_hashmap__alloc_node(void) {
+	int value = 5;
+	MapNode_* node = hashmap__alloc_node("Hello, World!", &value, sizeof(value));
+	size_t hash = hashmap__hash("Hello, World!");
+	
+	assert(node->hash == hash);
+	assert(*((int*)node->value) == value);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
+	test_hashmap__alloc_node();
 	return 0;
 }
 

@@ -45,9 +45,15 @@ HMAPI void  hashmap__set(
 #ifdef HASHMAP_IMPLEMENTATION
 
 struct MapNode_ {
-	size_t    hash;
-	void*     value;
-	MapNode_* next;
+	size_t hash;
+
+	/*
+	 * Key need for strcmp if hash has collision.
+	 * I really couldn't come up anything better.
+	 */
+	const char* key;
+	void*       value;
+	MapNode_*   next;
 };
 
 HMAPI size_t hashmap__hash(const char* s) {
@@ -64,8 +70,13 @@ HMAPI size_t hashmap__hash_to_index(const MapBase_* base, size_t hash) {
 }
 
 HMAPI MapNode_* hashmap__alloc_node(const char* key, void* value, size_t value_size) {
-	MapNode_* node = malloc(sizeof(*node) * value_size);
+	MapNode_* node = malloc(sizeof(*node));
 	assert(node != NULL && "Not enough memory :(");
+
+	node->value = malloc(value_size);
+	assert(node->value != NULL && "Not enough memory :(");
+
+	node->key = key;
 
 	size_t hash = hashmap__hash(key);
 	node->hash = hash;
@@ -82,7 +93,19 @@ HMAPI void hashmap__push_node(MapBase_* base, MapNode_* node) {
 }
 
 HMAPI void* hashmap_get_(MapBase_* base, const char* key) {
-	
+	if (base->buckets == NULL) {
+		return NULL;
+	}
+
+	size_t hash = hashmap__hash(key);
+	size_t index = hashmap__hash_to_index(base, hash);
+
+	MapNode_* node = base->buckets[index];
+	while (node) {
+		if (node->hash == hash && !strcmp(node->key, key)) {
+			
+		}
+	}
 }
 
 HMAPI void hashmap_set_(
