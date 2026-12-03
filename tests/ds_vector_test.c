@@ -3,7 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 
-void test_vector_push(void) {
+static void test_vector_push(void) {
 	Vector(int) vec = {0};
 	vector_push(vec, 1);
 	assert(vec.data[0] == 1);
@@ -11,7 +11,7 @@ void test_vector_push(void) {
 	vector_free(vec);
 }
 
-void test_vector_push_with_realloc(void) {
+static void test_vector_push_with_realloc(void) {
 	Vector(int) vec = {0};
 	for (size_t i = 0; i < DS_VECTOR_INIT_CAPACITY + 1; ++i) {
 		vector_push(vec, i+1);
@@ -21,7 +21,7 @@ void test_vector_push_with_realloc(void) {
 	vector_free(vec);
 }
 
-void test_vector_pop(void) {
+static void test_vector_pop(void) {
 	Vector(int) vec = {0};
 	vector_push(vec, 1);
 	assert(vec.length == 1);
@@ -35,7 +35,7 @@ void test_vector_pop(void) {
 	vector_free(vec);
 }
 
-void test_vector_insert(void) {
+static void test_vector_insert(void) {
 	Vector(int) vec = {0};
 	vector_insert(vec, 0, 1);
 
@@ -45,7 +45,7 @@ void test_vector_insert(void) {
 	vector_free(vec);
 }
 
-void test_vector_reserve(void) {
+static void test_vector_reserve(void) {
 	Vector(int) vec = {0};
 	vector_reserve(vec, 128);
 
@@ -55,7 +55,7 @@ void test_vector_reserve(void) {
 	vector_free(vec);
 }
 
-void test_vector_find(void) {
+static void test_vector_find(void) {
 	Vector(int) vec = {0};
 	for (size_t i = 0; i < 10; ++i) {
 		vector_push(vec, i+1);
