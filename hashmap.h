@@ -35,6 +35,7 @@ HMAPI void* hashmap__get(MapBase_* base, const char* key);
 HMAPI void  hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size
 );
+HMAPI void hashmap__free(MapBase_* base);
 
 #endif // DS_HASHMAP_H_
 
@@ -145,6 +146,20 @@ HMAPI void hashmap__set(
 	node = hashmap__alloc_node(key, value, value_size);
 	hashmap__push_node(base, node);
 	base->nodes_count++;
+}
+
+HMAPI void hashmap__free(MapBase_* base) {
+	for (size_t i = 0; i < base->buckets_count; ++i) {
+		MapNode_* curr = base->buckets[i];
+		while (curr != NULL) {
+			MapNode_* next = curr->next;
+			free(curr->value);
+			free(curr);
+			curr = next;
+		}
+	}
+
+	free(base->buckets);
 }
 
 #endif // DS_HASHMAP_IMPLEMENTATION

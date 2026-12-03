@@ -17,9 +17,12 @@ void test_hashmap__alloc_node(void) {
 	int value = 5;
 	MapNode_* node = hashmap__alloc_node("Hello, World!", &value, sizeof(value));
 	size_t hash = hashmap__hash("Hello, World!");
-	
+
 	assert(node->hash == hash);
 	assert(*((int*)node->value) == value);
+
+	free(node->value);
+	free(node);
 }
 
 void test_hashmap__push_node(void) {
@@ -36,6 +39,7 @@ void test_hashmap__push_node(void) {
 	size_t index = hashmap__hash_to_index(&base, hashmap__hash(key));
 
 	assert(base.buckets[index] != NULL);
+	hashmap__free(&base);
 }
 
 void test_hashmap__get(void) {
@@ -53,6 +57,7 @@ void test_hashmap__get(void) {
 	int* v = hashmap__get(&base, key);
 	assert(v != NULL);
 	assert(*v == 5);
+	hashmap__free(&base);
 }
 
 void test_hashmap__set(void) {
@@ -75,6 +80,7 @@ void test_hashmap__set(void) {
 	assert(v != NULL);
 	assert(*v == 15);
 	assert(base.nodes_count == 1);
+	hashmap__free(&base);
 }
 
 int main(void) {
