@@ -83,12 +83,35 @@ void test_hashmap__set(void) {
 	hashmap__free(&base);
 }
 
+void test_hashmap__resize(void) {
+	MapBase_ base = {0, .buckets_count = 2};
+	int value = 15;
+	hashmap__set(&base, "A", &value, sizeof(value));
+	assert(base.nodes_count == 1);
+	assert(base.buckets_count == 2);
+
+	hashmap__set(&base, "B", &value, sizeof(value));
+	assert(base.nodes_count == 2);
+	assert(base.buckets_count == 2);
+
+	hashmap__set(&base, "C", &value, sizeof(value));
+	assert(base.nodes_count == 3);
+	assert(base.buckets_count == 4);
+
+	int* v = hashmap__get(&base, "A");
+	assert(v != NULL);
+	assert(*v == 15);
+
+	hashmap__free(&base);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
 	test_hashmap__alloc_node();
 	test_hashmap__push_node();
 	test_hashmap__get();
 	test_hashmap__set();
+	test_hashmap__resize();
 
 	return 0;
 }

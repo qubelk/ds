@@ -95,6 +95,38 @@ HMAPI void hashmap__push_node(MapBase_* base, MapNode_* node) {
 	base->buckets[index] = node;
 }
 
+HMAPI MapNode_* hashmap__chain(MapBase_* base) {
+	MapNode_* chain = NULL;
+	for (size_t i = 0; i < base->buckets_count; ++i) {
+		MapNode_* curr = base->buckets[i];
+		while (curr != NULL) {
+			MapNode_* next = curr->next;
+			curr->next = chain;
+			chain = curr;
+			curr = next;
+		}
+	}
+
+	return chain;
+}
+
+HMAPI void hashmap__resize(MapBase_* base, size_t capacity) {
+	MapNode_* data = hashmap__chain(base);
+
+	base->buckets = realloc(base->buckets, sizeof(*base->buckets) * capacity);
+	assert(base->buckets != NULL && "Not enough memory :(");
+
+	memset(base->buckets, 0, sizeof(*base->buckets) * capacity);
+	base->buckets_count = capacity;
+
+	MapNode_* curr = data;
+	while (curr != NULL) {
+		MapNode_* next = curr->next;
+		hashmap__push_node(base, curr);
+		curr = next;
+	}
+}
+
 HMAPI MapNode_* hashmap__get_node(MapBase_* base, const char* key) {
 	if (base->buckets == NULL) {
 		return NULL;
@@ -124,12 +156,16 @@ HMAPI void hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size
 ) {
 	if (base->buckets == NULL) {
+		size_t cap = base->buckets_count != 0 
+			? base->buckets_count
+			: HASHMAP_INIT_CAPACITY;
+
 		base->buckets = calloc(
-			HASHMAP_INIT_CAPACITY,
+			cap,
 			sizeof(*base->buckets)
 		);
 
-		base->buckets_count = HASHMAP_INIT_CAPACITY;
+		base->buckets_count = cap;
 		base->nodes_count = 0;
 	}
 
@@ -139,8 +175,9 @@ HMAPI void hashmap__set(
 		return;
 	}
 
-	if (base->nodes_count>= base->buckets_count) {
-		// Resize
+	if (base->nodes_count >= base->buckets_count) {
+		size_t capacity = base->buckets_count * 2;
+		hashmap__resize(base, capacity);
 	}
 
 	node = hashmap__alloc_node(key, value, value_size);
