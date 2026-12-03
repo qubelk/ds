@@ -1,5 +1,4 @@
-#define DS_VECTOR_STRIP_PREFIX
-#include "ds_vector.h"
+#include "vector.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -13,11 +12,11 @@ static void test_vector_push(void) {
 
 static void test_vector_push_with_realloc(void) {
 	Vector(int) vec = {0};
-	for (size_t i = 0; i < DS_VECTOR_INIT_CAPACITY + 1; ++i) {
+	for (size_t i = 0; i < VECTOR_INIT_CAPACITY + 1; ++i) {
 		vector_push(vec, i+1);
 	}
 
-	assert(vec.data[DS_VECTOR_INIT_CAPACITY] == DS_VECTOR_INIT_CAPACITY + 1);
+	assert(vec.data[VECTOR_INIT_CAPACITY] == VECTOR_INIT_CAPACITY + 1);
 	vector_free(vec);
 }
 
@@ -25,12 +24,12 @@ static void test_vector_pop(void) {
 	Vector(int) vec = {0};
 	vector_push(vec, 1);
 	assert(vec.length == 1);
-	assert(vec.capacity == DS_VECTOR_INIT_CAPACITY);
+	assert(vec.capacity == VECTOR_INIT_CAPACITY);
 
 	int value = vector_pop(vec);
 	assert(value == 1);
 	assert(vec.length == 0);
-	assert(vec.capacity == DS_VECTOR_INIT_CAPACITY);
+	assert(vec.capacity == VECTOR_INIT_CAPACITY);
 
 	vector_free(vec);
 }
@@ -41,7 +40,7 @@ static void test_vector_insert(void) {
 
 	assert(vec.data[0] == 1);
 	assert(vec.length == 1);
-	assert(vec.capacity == DS_VECTOR_INIT_CAPACITY);
+	assert(vec.capacity == VECTOR_INIT_CAPACITY);
 	vector_free(vec);
 }
 

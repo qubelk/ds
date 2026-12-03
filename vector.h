@@ -1,5 +1,5 @@
-#ifndef DS_VECTOR_H_
-#define DS_VECTOR_H_
+#ifndef VECTOR_H_
+#define VVECTOR_H_
 
 #include <stdlib.h>
 #include <string.h>
@@ -8,16 +8,16 @@
 /*
  * Macro for "generic" vector.
  */
-#define Ds_Vector(T) struct { T* data; size_t length; size_t capacity; }
+#define Vector(T) struct { T* data; size_t length; size_t capacity; }
 
-#define DS_VECTOR_INIT_CAPACITY 64
+#define VECTOR_INIT_CAPACITY 64
 
 /*
  * Reserve capacity by reallocating vector data if it not NULL,
  *	and just alloc if it NULL.
  * Data is set to zero.
  */
-#define ds_vector_reserve(vec, cap)                                   \
+#define vector_reserve(vec, cap)                                      \
 	do {                                                          \
 		size_t vec_data_size = (cap) * sizeof(*(vec).data);   \
 		(vec).data = realloc((vec).data, vec_data_size);      \
@@ -32,20 +32,20 @@
  * It auto initialize vector if it NULL.
  * Example:
  *	```c
- *		Ds_Vector(int) vec = {0};
+ *		Vector(int) vec = {0};
  *		for (size_t i = 0; i < 5; ++i) {
- *			ds_vector_push(vec, i + 1);
+ *			vector_push(vec, i + 1);
  *		}
  *	```
  */
-#define ds_vector_push(vec, item)                          \
+#define vector_push(vec, item)                             \
 	do {                                               \
 		if ((vec).data == NULL) {                  \
 			size_t cap = (vec).capacity != 0   \
 				? (vec).capacity           \
-				: DS_VECTOR_INIT_CAPACITY; \
+				: VECTOR_INIT_CAPACITY;    \
                                                            \
-			ds_vector_reserve(vec, cap);       \
+			vector_reserve(vec, cap);          \
 			(vec).length = 0;                  \
 		}                                          \
                                                            \
@@ -68,16 +68,16 @@
  *	```c
  *		Vector(int) vec = {0};
  *
- *		ds_vector_push(vec, 1);
- *		int value = ds_vector_pop(vec);
+ *		vector_push(vec, 1);
+ *		int value = vector_pop(vec);
  *	```
  */
-#define ds_vector_pop(vec) (vec).data[--((vec).length)]
+#define vector_pop(vec) (vec).data[--((vec).length)]
 
 /*
  * Free vector data, nothing to say.  
  */
-#define ds_vector_free(vec)                                       \
+#define vector_free(vec)                                          \
 	do {                                                      \
 		assert((vec).data != NULL &&                      \
 			"Get NULL vector data in vector_free()"); \
@@ -89,10 +89,10 @@
  * its init vector by default capacity if data is NULL.
  * abort() if index >= capacity.
  */
-#define ds_vector_insert(vec, index, value)                               \
+#define vector_insert(vec, index, value)                                  \
 	do {                                                              \
 		if ((vec).data == NULL) {                                 \
-			ds_vector_reserve(vec, DS_VECTOR_INIT_CAPACITY);  \
+			vector_reserve(vec, VECTOR_INIT_CAPACITY);        \
 			(vec).length = 0;                                 \
 		}                                                         \
                                                                           \
@@ -105,7 +105,7 @@
  * Find element in vector.
  * Modify `index` by valid index if `value` exists, else -1.
  */
-#define ds_vector_find(vec, value, index)                            \
+#define vector_find(vec, value, index)                               \
 	do {                                                         \
 		assert((vec).data != NULL &&                         \
 			"Get NULL vector data in ds_vector_find()"); \
@@ -123,21 +123,5 @@
 		}                                                    \
 	} while (0)
 
-/*
- * Strip `ds` prefix of api if you want.
- * Striped only "public" api.
- */
-#ifdef DS_VECTOR_STRIP_PREFIX
-
-#define Vector         Ds_Vector
-#define vector_reserve ds_vector_reserve
-#define vector_push    ds_vector_push
-#define vector_pop     ds_vector_pop
-#define vector_free    ds_vector_free
-#define vector_insert  ds_vector_insert
-#define vector_find    ds_vector_find
-
-#endif // DS_VECTOR_STRIP_PREFIX
-
-#endif // DS_VECTOR_H_
+#endif // VECTOR_H_
 

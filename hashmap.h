@@ -1,0 +1,85 @@
+#ifndef HASHMAP_H_
+#define HASHMAP_H_
+
+#include <stdlib.h>
+
+#ifndef HMAPI
+#define HMAPI static inline
+#endif // HMAPI
+
+/*
+ * Private Linked List node for buckets.
+ */
+struct MapNode_;
+typedef struct MapNode_ MapNode_;
+
+/*
+ * Base for map which is vector of linked lists.
+ */
+typedef struct {
+	MapNode_** buckets;
+	size_t     buckets_count;
+	size_t     nodes_count;
+} MapBase;
+
+/*
+ * tmp value need for store V type data, and use it in functions.
+ */
+#define HashMap(V) struct { MapBase_ base; V tmp; }
+
+HMAPI void* hashmap__get(MapBase_* base, const char* key);
+HMAPI void  hashmap__set(
+	MapBase_* base, const char* key, void* value, size_t value_size
+);
+
+#endif // DS_HASHMAP_H_
+
+
+/**************************************************************
+ *                                                            *
+ * Implementation                                             *
+ *                                                            *
+ **************************************************************/
+#ifdef HASHMAP_IMPLEMENTATION
+
+struct MapNode_ {
+	size_t       hash;
+	void*        value;
+	MapNode_* next;
+};
+
+HMAPI size_t hashmap__hash(const char* s) {
+	size_t hash = 5381;
+	while (*s != '\0') {
+		hash = ((hash << 5) + hash) ^ *s++;
+	}
+
+	return hash;
+}
+
+HMAPI size_t hashmap__hash_to_index(const MapBase_* base, size_t hash) {
+	return hash % (base->buckets_count - 1);
+}
+
+HMAPI MapNode_* hashmap__alloc_node(const char* key, void* value, size_t value_size) {
+
+}
+
+HMAPI void hashmap__push_node(MapBase_* base, MapNode_* node) {
+	size_t index = hashmap_hash_to_index(node->hash);
+	node->next = base->buckets[index];
+	base->buckets[index] = node;
+}
+
+HMAPI void* hashmap_get_(MapBase_* base, const char* key) {
+	
+}
+
+HMAPI void hashmap_set_(
+	MapBase_* base, const char* key, void* value, size_t value_size
+) {
+	
+}
+
+#endif // DS_HASHMAP_IMPLEMENTATION
+
