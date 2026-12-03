@@ -55,12 +55,29 @@ void test_vector_reserve(void) {
 	vector_free(vec);
 }
 
+void test_vector_find(void) {
+	Vector(int) vec = {0};
+	for (size_t i = 0; i < 10; ++i) {
+		vector_push(vec, i+1);
+	}
+
+	int index;
+	vector_find(vec, 1, index);
+	assert(index == 0);
+
+	vector_find(vec, 89, index);
+	assert(index == -1);
+
+	vector_free(vec);
+}
+
 int main(void) {
 	test_vector_push();
 	test_vector_push_with_realloc();
 	test_vector_pop();
 	test_vector_insert();
 	test_vector_reserve();
+	test_vector_find();
 
 	return 0;
 }
