@@ -3,6 +3,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 /*
  * Macro for "generic" vector.
@@ -37,23 +38,27 @@
  *		}
  *	```
  */
-#define ds_vector_push(vec, item)                                             \
-	do {                                                                  \
-		if ((vec).data == NULL) {                                     \
-			ds_vector_reserve(vec, DS_VECTOR_INIT_CAPACITY);      \
-			(vec).length = 0;                                     \
-		}                                                             \
-                                                                              \
-		if ((vec).length >= (vec).capacity) {                         \
-			(vec).capacity *= 2;                                  \
-			(vec).data = realloc(                                 \
-				(vec).data,                                   \
-				(vec).capacity *                              \
-				sizeof(*(vec).data)                           \
-			);                                                    \
-		}                                                             \
-                                                                              \
-		(vec).data[(vec).length++] = (item);                          \
+#define ds_vector_push(vec, item)                          \
+	do {                                               \
+		if ((vec).data == NULL) {                  \
+			size_t cap = (vec).capacity != 0   \
+				? (vec).capacity           \
+				: DS_VECTOR_INIT_CAPACITY; \
+                                                           \
+			ds_vector_reserve(vec, cap);       \
+			(vec).length = 0;                  \
+		}                                          \
+                                                           \
+		if ((vec).length >= (vec).capacity) {      \
+			(vec).capacity *= 2;               \
+			(vec).data = realloc(              \
+				(vec).data,                \
+				(vec).capacity *           \
+				sizeof(*(vec).data)        \
+			);                                 \
+		}                                          \
+                                                           \
+		(vec).data[(vec).length++] = (item);       \
 	} while (0)
 
 /*
@@ -72,11 +77,11 @@
 /*
  * Free vector data, nothing to say.  
  */
-#define ds_vector_free(vec)                                                            \
-	do {                                                                           \
-		assert((vec).data != NULL &&                                           \
-			"Get NULL vector data in vector_free()");                      \
-		free((vec).data);                                                      \
+#define ds_vector_free(vec)                                       \
+	do {                                                      \
+		assert((vec).data != NULL &&                      \
+			"Get NULL vector data in vector_free()"); \
+		free((vec).data);                                 \
 	} while (0)
 
 /*
@@ -84,38 +89,38 @@
  * its init vector by default capacity if data is NULL.
  * abort() if index >= capacity.
  */
-#define ds_vector_insert(vec, index, value)                                   \
-	do {                                                                  \
-		if ((vec).data == NULL) {                                     \
-			ds_vector_reserve(vec, DS_VECTOR_INIT_CAPACITY);      \
-			(vec).length = 0;                                     \
-		}                                                             \
-                                                                              \
-		assert((index) < (vec).capacity && "Index out of bound");     \
-		(vec).data[(index)] = (value);                                \
-		(vec).length++;                                               \
+#define ds_vector_insert(vec, index, value)                               \
+	do {                                                              \
+		if ((vec).data == NULL) {                                 \
+			ds_vector_reserve(vec, DS_VECTOR_INIT_CAPACITY);  \
+			(vec).length = 0;                                 \
+		}                                                         \
+                                                                          \
+		assert((index) < (vec).capacity && "Index out of bound"); \
+		(vec).data[(index)] = (value);                            \
+		(vec).length++;                                           \
 	} while (0)
 
 /*
  * Find element in vector.
  * Modify `index` by valid index if `value` exists, else -1.
  */
-#define ds_vector_find(vec, value, index)                                           \
-	do {                                                                        \
-		assert((vec).data != NULL &&                                        \
-			"Get NULL vector data in ds_vector_find()");                \
-                                                                                    \
-		bool found = false;                                                 \
-		for (size_t i = 0; i < vec.length; ++i) {                           \
-			if (vec.data[i] == value) {                                 \
-				index = i;                                          \
-				found = true;                                       \
-			}                                                           \
-		}                                                                   \
-                                                                                    \
-		if (!found) {                                                       \
-			index = -1;                                                 \
-		}                                                                   \
+#define ds_vector_find(vec, value, index)                            \
+	do {                                                         \
+		assert((vec).data != NULL &&                         \
+			"Get NULL vector data in ds_vector_find()"); \
+                                                                     \
+		bool found = false;                                  \
+		for (size_t i = 0; i < (vec).length; ++i) {          \
+			if ((vec).data[i] == (value)) {              \
+				index = i;                           \
+				found = true;                        \
+			}                                            \
+		}                                                    \
+                                                                     \
+		if (!found) {                                        \
+			index = -1;                                  \
+		}                                                    \
 	} while (0)
 
 /*
