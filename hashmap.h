@@ -1,7 +1,9 @@
 #ifndef HASHMAP_H_
 #define HASHMAP_H_
 
+#include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 
 #ifndef HMAPI
 #define HMAPI static inline
@@ -20,7 +22,7 @@ typedef struct {
 	MapNode_** buckets;
 	size_t     buckets_count;
 	size_t     nodes_count;
-} MapBase;
+} MapBase_;
 
 /*
  * tmp value need for store V type data, and use it in functions.
@@ -43,8 +45,8 @@ HMAPI void  hashmap__set(
 #ifdef HASHMAP_IMPLEMENTATION
 
 struct MapNode_ {
-	size_t       hash;
-	void*        value;
+	size_t    hash;
+	void*     value;
 	MapNode_* next;
 };
 
@@ -62,11 +64,19 @@ HMAPI size_t hashmap__hash_to_index(const MapBase_* base, size_t hash) {
 }
 
 HMAPI MapNode_* hashmap__alloc_node(const char* key, void* value, size_t value_size) {
+	MapNode_* node = malloc(sizeof(*node) * value_size);
+	assert(node != NULL && "Not enough memory :(");
 
+	size_t hash = hashmap__hash(key);
+	node->hash = hash;
+	memcpy(node->value, value, value_size);
+	node->next = NULL;
+
+	return node;
 }
 
 HMAPI void hashmap__push_node(MapBase_* base, MapNode_* node) {
-	size_t index = hashmap_hash_to_index(node->hash);
+	size_t index = hashmap__hash_to_index(base, node->hash);
 	node->next = base->buckets[index];
 	base->buckets[index] = node;
 }

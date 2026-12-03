@@ -1,5 +1,5 @@
 #ifndef VECTOR_H_
-#define VVECTOR_H_
+#define VECTOR_H_
 
 #include <stdlib.h>
 #include <string.h>

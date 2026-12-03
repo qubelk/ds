@@ -2,7 +2,7 @@ CC     = cc
 CFLAGS = -I. -Wall -Wextra -g
 
 BUILDDIR = build
-HDRS     = ds_vector.h
+HDRS     = vector.h hashmap.h
 
 TESTSSRC = $(wildcard tests/*.c)
 TESTS    = $(patsubst tests/%.c,$(BUILDDIR)/%,$(TESTSSRC)) 
