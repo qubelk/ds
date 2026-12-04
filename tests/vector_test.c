@@ -86,6 +86,25 @@ void test_vector_delete(void) {
 	vector_free(vec);
 }
 
+int compare(const void* a, const void* b) {
+	int arg1 = *(const int*)a;
+	int arg2 = *(const int*)b;
+	return (arg1 > arg2) - (arg1 < arg2);
+}
+
+void test_vector_sort(void) {
+	Vector(int) vec = {0};
+	vector_push(vec, 6);
+	vector_push(vec, 3);
+	vector_push(vec, 5);
+
+	vector_sort(vec, compare);
+
+	assert(vec.data[0] == 3);
+	assert(vec.data[1] == 5);
+	assert(vec.data[2] == 6);
+}
+
 int main(void) {
 	test_vector_push();
 	test_vector_push_with_realloc();
@@ -94,6 +113,7 @@ int main(void) {
 	test_vector_reserve();
 	test_vector_find();
 	test_vector_delete();
+	test_vector_sort();
 
 	return 0;
 }
