@@ -1,6 +1,7 @@
 #ifndef VECTOR_H_
 #define VECTOR_H_
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
