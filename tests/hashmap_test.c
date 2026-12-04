@@ -128,6 +128,11 @@ void test_hashmap_set(void) {
 	hashmap_free(map);
 }
 
+void test_hashmap_free_on_null(void) {
+	HashMap(int) map = {0};
+	hashmap_free(map);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
 	test_hashmap__alloc_node();
@@ -137,6 +142,7 @@ int main(void) {
 	test_hashmap__resize();
 	test_hashmap_get();
 	test_hashmap_set();
+	test_hashmap_free_on_null();
 
 	return 0;
 }
