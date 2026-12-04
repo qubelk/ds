@@ -148,13 +148,23 @@ typedef struct {
 
 #define hashmap_delete(map, key) hashmap__delete(&(map).base, (key))
 
-// Externs.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 HMAPI void* hashmap__get(MapBase_* base, const char* key);
 HMAPI void  hashmap__set(
-	MapBase_* base, const char* key, void* value, size_t value_size
+	MapBase_* base,
+	const char* key,
+	void* value,
+	size_t value_size
 );
 HMAPI void hashmap__delete(MapBase_* base, const char* key);
 HMAPI void hashmap__free(MapBase_* base);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // DS_HASHMAP_H_
 
