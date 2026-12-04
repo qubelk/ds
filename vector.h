@@ -135,5 +135,12 @@
 		}                                                    \
 	} while (0)
 
+/*
+ * Quick sort vector.
+ * comp_fn must be qsort() compatible.
+ */
+#define vector_sort(vec, comp_fn) \
+	qsort((vec).data, (vec).length, sizeof(*(vec).data), comp_fn)
+
 #endif // VECTOR_H_
 
