@@ -27,9 +27,21 @@ typedef struct {
 } MapBase_;
 
 /*
- * tmp value need for store V type data, and use it in functions.
+ * tmp and tmpref value need for store V type data, and use it in functions.
  */
-#define HashMap(V) struct { MapBase_ base; V tmp; }
+#define HashMap(V) struct { MapBase_ base; V tmp; V* tmpref; }
+
+#define hashmap_free(map) \
+	hashmap__free(&(map).base);
+
+#define hashmap_get(map, key) \
+	((map).tmpref = hashmap__get(&(map).base, (key)))
+
+#define hashmap_set(map, key, value) \
+	do { \
+		(map).tmp = value; \
+		hashmap__set(&(map).base, (key), &(map).tmp, sizeof((map).tmp)); \
+	} while (0)
 
 HMAPI void* hashmap__get(MapBase_* base, const char* key);
 HMAPI void  hashmap__set(

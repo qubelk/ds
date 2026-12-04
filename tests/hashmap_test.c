@@ -105,6 +105,29 @@ void test_hashmap__resize(void) {
 	hashmap__free(&base);
 }
 
+void test_hashmap_get(void) {
+	HashMap(int) map = {0};
+	int value = 15;
+	hashmap__set(&map.base, "A", &value, sizeof(value));
+
+	int* v = hashmap_get(map, "A");
+	assert(v != NULL);
+	assert(*v == 15);
+
+	hashmap_free(map);
+}
+
+void test_hashmap_set(void) {
+	HashMap(int) map = {0};
+	hashmap_set(map, "A", 15);
+
+	int* v = hashmap_get(map, "A");
+	assert(v != NULL);
+	assert(*v == 15);
+
+	hashmap_free(map);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
 	test_hashmap__alloc_node();
@@ -112,6 +135,8 @@ int main(void) {
 	test_hashmap__get();
 	test_hashmap__set();
 	test_hashmap__resize();
+	test_hashmap_get();
+	test_hashmap_set();
 
 	return 0;
 }
