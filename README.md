@@ -18,6 +18,7 @@ vector_free(vec); // Free vector data.
 vector_push(vec, value)
 vector_insert(vec, index, value) // Insert value by index in vec.
 vector_pop(vec); // Pop value from back of vec, return poped value.
+vector_delete(vec, index); // Delete value by index. Shift all values.
 vector_reserve(vec, cap); // Reserve capacity for vec.
 
 /*
