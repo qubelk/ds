@@ -248,21 +248,21 @@ HMAPI void* hashmap__get(MapBase_* base, const char* key) {
 	return node != NULL ? node->value : NULL;
 }
 
+HMAPI void hashmap__init(MapBase_* base) {
+	size_t cap = base->buckets_count != 0
+		? base->buckets_count
+		: HASHMAP_INIT_CAPACITY;
+	
+	base->buckets = calloc(cap, sizeof(*base->buckets));
+	base->buckets_count = cap;
+	base->nodes_count = 0;
+}
+
 HMAPI void hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size
 ) {
 	if (base->buckets == NULL) {
-		size_t cap = base->buckets_count != 0 
-			? base->buckets_count
-			: HASHMAP_INIT_CAPACITY;
-
-		base->buckets = calloc(
-			cap,
-			sizeof(*base->buckets)
-		);
-
-		base->buckets_count = cap;
-		base->nodes_count = 0;
+		hashmap__init(base);
 	}
 
 	MapNode_* node = hashmap__get_node(base, key);
