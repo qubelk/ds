@@ -4,8 +4,8 @@
 void test_hashmap__hash_to_index(void) {
 	MapBase_ base = {
 		.buckets       = NULL,
-		.buckets_count = 10,
-		.nodes_count   = 0,
+		.capacity = 10,
+		.length   = 0,
 	};
 
 	size_t hash = hashmap__hash("Hello, World!");
@@ -28,8 +28,8 @@ void test_hashmap__alloc_node(void) {
 void test_hashmap__push_node(void) {
 	MapBase_ base = {
 		.buckets = calloc(10, sizeof(*base.buckets)),
-		.buckets_count = 10,
-		.nodes_count = 0,
+		.capacity = 10,
+		.length = 0,
 	};
 
 	int value = 5;
@@ -45,8 +45,8 @@ void test_hashmap__push_node(void) {
 void test_hashmap__get(void) {
 	MapBase_ base = {
 		.buckets = calloc(10, sizeof(*base.buckets)),
-		.buckets_count = 10,
-		.nodes_count = 0,
+		.capacity = 10,
+		.length = 0,
 	};
 
 	int value = 5;
@@ -70,8 +70,8 @@ void test_hashmap__set(void) {
 	int* v = hashmap__get(&base, key);
 	assert(v != NULL);
 	assert(*v == 5);
-	assert(base.nodes_count == 1);
-	assert(base.buckets_count == HASHMAP_INIT_CAPACITY);
+	assert(base.length == 1);
+	assert(base.capacity == HASHMAP_INIT_CAPACITY);
 
 	value = 15;
 	hashmap__set(&base, key, &value, sizeof(value));
@@ -79,24 +79,24 @@ void test_hashmap__set(void) {
 	v = hashmap__get(&base, key);
 	assert(v != NULL);
 	assert(*v == 15);
-	assert(base.nodes_count == 1);
+	assert(base.length == 1);
 	hashmap__free(&base);
 }
 
 void test_hashmap__resize(void) {
-	MapBase_ base = {0, .buckets_count = 2};
+	MapBase_ base = {0, .capacity = 2};
 	int value = 15;
 	hashmap__set(&base, "A", &value, sizeof(value));
-	assert(base.nodes_count == 1);
-	assert(base.buckets_count == 2);
+	assert(base.length == 1);
+	assert(base.capacity == 2);
 
 	hashmap__set(&base, "B", &value, sizeof(value));
-	assert(base.nodes_count == 2);
-	assert(base.buckets_count == 2);
+	assert(base.length == 2);
+	assert(base.capacity == 2);
 
 	hashmap__set(&base, "C", &value, sizeof(value));
-	assert(base.nodes_count == 3);
-	assert(base.buckets_count == 4);
+	assert(base.length == 3);
+	assert(base.capacity == 4);
 
 	int* v = hashmap__get(&base, "A");
 	assert(v != NULL);
@@ -144,6 +144,24 @@ void test_hashmap_delete(void) {
 	hashmap_free(map);
 }
 
+void test_hashmap_length(void) {
+	HashMap(int) map = {0};
+	hashmap_set(map, "A", 15);
+	
+	assert(hashmap_length(map) == 1);
+
+	hashmap_free(map);
+}
+
+void test_hashmap_capacity(void) {
+	HashMap(int) map = {0};
+	hashmap_set(map, "A", 15);
+
+	assert(hashmap_capacity(map) == HASHMAP_INIT_CAPACITY);
+
+	hashmap_free(map);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
 	test_hashmap__alloc_node();
@@ -155,6 +173,8 @@ int main(void) {
 	test_hashmap_set();
 	test_hashmap_free_on_null();
 	test_hashmap_delete();
+	test_hashmap_length();
+	test_hashmap_capacity();
 
 	return 0;
 }
