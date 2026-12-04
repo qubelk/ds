@@ -7,6 +7,20 @@
  *		You don't need to init map or something like this,
  *			just use HashMap(V) map = {0};
  *
+ *	hashmap_length(map) - Macro
+ *		Params:
+ *			map - HashMap(Value_Type);
+ *
+ *		Docs: Get length of buckets.
+ *		Return: size_t length.
+ *
+ *	hashmap_capacity(map) - Macro
+ *		Params:
+ *			map - HashMap(Value_Type);
+ *
+ *		Docs: Get capacity of buckets.
+ *		Return: size_t capacity.
+ *
  *	hashmap_set(map, key, value) - Macro-reference to private hashmap__set,
  *		Params:
  *			map - HashMap(Value_Type);
@@ -22,7 +36,6 @@
  *				HashMap(V) map = {0};
  *
  *		Return: Nothing.
- *
  *
  *	hashmap_get(map, key) - Macro-reference to private hashmap__get(),
  *		Params:
@@ -86,25 +99,35 @@
 
 #define HASHMAP_INIT_CAPACITY 64
 
-/*
- * Private Linked List node for buckets.
- */
-struct MapNode_;
 typedef struct MapNode_ MapNode_;
+struct MapNode_ {
+	size_t hash;
+
+	/*
+	 * Key need for strcmp if hash has collision.
+	 * I really couldn't come up anything better.
+	 */
+	const char* key;
+	void*       value;
+	MapNode_*   next;
+};
 
 /*
  * Base for map which is vector of linked lists.
  */
 typedef struct {
 	MapNode_** buckets;
-	size_t     buckets_count;
-	size_t     nodes_count;
+	size_t     length;
+	size_t     capacity;
 } MapBase_;
 
 /*
  * tmp and tmpref value need for store V type data, and use it in functions.
  */
 #define HashMap(V) struct { MapBase_ base; V tmp; V* tmpref; }
+
+#define hashmap_length(map) ((map).base.length)
+#define hashmap_capacity(map) ((map).base.capacity)
 
 #define hashmap_free(map) \
 	hashmap__free(&(map).base);
@@ -143,18 +166,6 @@ HMAPI void hashmap__free(MapBase_* base);
  **************************************************************/
 #ifdef HASHMAP_IMPLEMENTATION
 
-struct MapNode_ {
-	size_t hash;
-
-	/*
-	 * Key need for strcmp if hash has collision.
-	 * I really couldn't come up anything better.
-	 */
-	const char* key;
-	void*       value;
-	MapNode_*   next;
-};
-
 HMAPI size_t hashmap__hash(const char* s) {
 	size_t hash = 5381;
 	while (*s != '\0') {
@@ -165,7 +176,7 @@ HMAPI size_t hashmap__hash(const char* s) {
 }
 
 HMAPI size_t hashmap__hash_to_index(const MapBase_* base, size_t hash) {
-	return hash % (base->buckets_count - 1);
+	return hash % (base->capacity - 1);
 }
 
 HMAPI MapNode_* hashmap__alloc_node(const char* key, void* value, size_t value_size) {
@@ -193,7 +204,7 @@ HMAPI void hashmap__push_node(MapBase_* base, MapNode_* node) {
 
 HMAPI MapNode_* hashmap__chain(MapBase_* base) {
 	MapNode_* chain = NULL;
-	for (size_t i = 0; i < base->buckets_count; ++i) {
+	for (size_t i = 0; i < base->capacity; ++i) {
 		MapNode_* curr = base->buckets[i];
 		while (curr != NULL) {
 			MapNode_* next = curr->next;
@@ -213,7 +224,7 @@ HMAPI void hashmap__resize(MapBase_* base, size_t capacity) {
 	assert(base->buckets != NULL && "Not enough memory :(");
 
 	memset(base->buckets, 0, sizeof(*base->buckets) * capacity);
-	base->buckets_count = capacity;
+	base->capacity = capacity;
 
 	MapNode_* curr = data;
 	while (curr != NULL) {
@@ -249,13 +260,13 @@ HMAPI void* hashmap__get(MapBase_* base, const char* key) {
 }
 
 HMAPI void hashmap__init(MapBase_* base) {
-	size_t cap = base->buckets_count != 0
-		? base->buckets_count
+	size_t cap = base->capacity != 0
+		? base->capacity
 		: HASHMAP_INIT_CAPACITY;
 	
 	base->buckets = calloc(cap, sizeof(*base->buckets));
-	base->buckets_count = cap;
-	base->nodes_count = 0;
+	base->capacity = cap;
+	base->length = 0;
 }
 
 HMAPI void hashmap__set(
@@ -271,14 +282,14 @@ HMAPI void hashmap__set(
 		return;
 	}
 
-	if (base->nodes_count >= base->buckets_count) {
-		size_t capacity = base->buckets_count * 2;
+	if (base->length >= base->capacity) {
+		size_t capacity = base->capacity * 2;
 		hashmap__resize(base, capacity);
 	}
 
 	node = hashmap__alloc_node(key, value, value_size);
 	hashmap__push_node(base, node);
-	base->nodes_count++;
+	base->length++;
 }
 
 HMAPI void hashmap__delete(MapBase_* base, const char* key) {
@@ -290,11 +301,11 @@ HMAPI void hashmap__delete(MapBase_* base, const char* key) {
 
 	free(curr->value);
 	free(curr);
-	base->nodes_count--;
+	base->length--;
 }
 
 HMAPI void hashmap__free(MapBase_* base) {
-	for (size_t i = 0; i < base->buckets_count; ++i) {
+	for (size_t i = 0; i < base->capacity; ++i) {
 		MapNode_* curr = base->buckets[i];
 		while (curr != NULL) {
 			MapNode_* next = curr->next;
@@ -305,8 +316,8 @@ HMAPI void hashmap__free(MapBase_* base) {
 	}
 
 	free(base->buckets);
-	base->buckets_count = 0;
-	base->nodes_count = 0;
+	base->capacity = 0;
+	base->length = 0;
 }
 
 #endif // DS_HASHMAP_IMPLEMENTATION
