@@ -75,6 +75,18 @@
 #define vector_pop(vec) (vec).data[--((vec).length)]
 
 /*
+ * Delete value by index, shift all values from right to minus one.
+ */
+#define vector_delete(vec, index)                                      \
+	do {                                                           \
+		assert(index < (vec).length && "Index out of bounds"); \
+		for (size_t i = index; i < (vec).length - 1; ++i) {    \
+			(vec).data[i] = (vec).data[i + 1];             \
+		}                                                      \
+		(vec).length--;                                        \
+	} while (0)
+
+/*
  * Free vector data, nothing to say.  
  */
 #define vector_free(vec)                                          \
