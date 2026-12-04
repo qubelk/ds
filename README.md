@@ -50,6 +50,8 @@ Current hashmap api is:
 
 ```c
 HashMap(Value_Type) // Macro hashmap structure generator.
+hashmap_length(map) // Get map length.
+hashmap_capacity(map) // Get map capacity.
 hashmap_free(map) // Free hash map data.
 
 /* 
