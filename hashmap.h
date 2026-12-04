@@ -56,6 +56,9 @@
  *		like inline or static,
  *		all functions use HMAPI macro as storage type.
  *
+ *	Also you can't have HashMap as function param,
+ *		because HashMap macro generete anonymus structure.
+ *		For C compiler type of HashMap(int) != type of HashMap(int);
  */
 #ifndef HASHMAP_H_
 #define HASHMAP_H_
