@@ -35,6 +35,19 @@
  *		Note: It return NULL if map base are NULL.
  *		Return: Value_Type*, if key doesn't exists, return NULL.
  *
+ *	hashmap_delete(map, key) - Macro-reference to private hashmap__delete(),
+ *		Params:
+ *			map - HashMap(Value_Type);
+ *			key - const char*;
+ *
+ *		Docs:
+ *			Delete node and value by key.
+ *
+ *		Note: Because in hashmap_get() pointer to value is malloced,
+ *			After hashmap_delete() value by key, is hanging pointer.
+ *			Also its macro doesn't return deleted value.
+ *
+ *		Return: Nothing.
  *
  *	hashmap_free(map) - Macro-reference to private hashmap__free(),
  *		Params:
@@ -110,12 +123,14 @@ typedef struct {
 		);                        \
 	} while (0)
 
+#define hashmap_delete(map, key) hashmap__delete(&(map).base, (key))
 
 // Externs.
 HMAPI void* hashmap__get(MapBase_* base, const char* key);
 HMAPI void  hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size
 );
+HMAPI void hashmap__delete(MapBase_* base, const char* key);
 HMAPI void hashmap__free(MapBase_* base);
 
 #endif // DS_HASHMAP_H_
@@ -266,6 +281,18 @@ HMAPI void hashmap__set(
 	base->nodes_count++;
 }
 
+HMAPI void hashmap__delete(MapBase_* base, const char* key) {
+	size_t hash = hashmap__hash(key);
+	size_t index = hashmap__hash_to_index(base, hash);
+
+	MapNode_* curr = hashmap__get_node(base, key);
+	base->buckets[index] = curr->next;
+
+	free(curr->value);
+	free(curr);
+	base->nodes_count--;
+}
+
 HMAPI void hashmap__free(MapBase_* base) {
 	for (size_t i = 0; i < base->buckets_count; ++i) {
 		MapNode_* curr = base->buckets[i];
@@ -278,6 +305,8 @@ HMAPI void hashmap__free(MapBase_* base) {
 	}
 
 	free(base->buckets);
+	base->buckets_count = 0;
+	base->nodes_count = 0;
 }
 
 #endif // DS_HASHMAP_IMPLEMENTATION

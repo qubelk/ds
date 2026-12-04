@@ -133,6 +133,17 @@ void test_hashmap_free_on_null(void) {
 	hashmap_free(map);
 }
 
+void test_hashmap_delete(void) {
+	HashMap(int) map = {0};
+	hashmap_set(map, "A", 15);
+	hashmap_delete(map, "A");
+
+	int* v = hashmap_get(map, "A");
+	assert(v == NULL);
+
+	hashmap_free(map);
+}
+
 int main(void) {
 	test_hashmap__hash_to_index();
 	test_hashmap__alloc_node();
@@ -143,6 +154,7 @@ int main(void) {
 	test_hashmap_get();
 	test_hashmap_set();
 	test_hashmap_free_on_null();
+	test_hashmap_delete();
 
 	return 0;
 }

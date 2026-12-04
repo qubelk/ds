@@ -63,6 +63,12 @@ hashmap_set(map, key, value)
  * If key doesn't exists, return NULL.
  */
 hashmap_get(map, key)
+
+/*
+ * Delete node and value by key.
+ * Because value is malloced, delete node make pointer to value invalid.
+ */
+hashmap_delete(map, key)
 ```
 
 Simple usage example:
