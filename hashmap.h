@@ -1,3 +1,65 @@
+/*
+ * Hashmap for string keys, and generic values.
+ * Library under Public domain, and use C99.
+ * Quick api reference:
+ *	HashMap(Value_Type) - Macro for generate Map structure,
+ *		Which is actualy MapBase_ and tmp values for type info.
+ *		You don't need to init map or something like this,
+ *			just use HashMap(V) map = {0};
+ *
+ *	hashmap_set(map, key, value) - Macro-reference to private hashmap__set,
+ *		Params:
+ *			map - HashMap(Value_Type);
+ *			key - const char*;
+ *			value - Value_Type;
+ *
+ *		Docs:
+ *			Set value by key into map.
+ *
+ *		Note:
+ *			it auto init map if base are NULL,
+ *				so you need declare map like:
+ *				HashMap(V) map = {0};
+ *
+ *		Return: Nothing.
+ *
+ *
+ *	hashmap_get(map, key) - Macro-reference to private hashmap__get(),
+ *		Params:
+ *			map - HashMap(Value_Type);
+ *			key - const char*;
+ *
+ *		Docs:
+ *			Get value by key, NULL if key doens't exists.
+ *
+ *		Note: It return NULL if map base are NULL.
+ *		Return: Value_Type*, if key doesn't exists, return NULL.
+ *
+ *
+ *	hashmap_free(map) - Macro-reference to private hashmap__free(),
+ *		Params:
+ *			map - HashMap(Value_Type);
+ *		
+ *		Docs:
+ *			Free map memory.
+ *
+ *		Return: Nothing.
+ *
+ * Notes about library:
+ *	This library use github.com/nothings/stb style,
+ *		with single header file and *_IMPLEMENTATION.
+ *
+ *	For use it just include hashmap.h
+ *		and define HASHMAP_IMPLEMENTATION somewhere.
+ *
+ *	Also you can define HMAPI macro with storage type specs,
+ *		like inline or static,
+ *		all functions use HMAPI macro as storage type.
+ *
+ *	Also you can't have HashMap as function param,
+ *		because HashMap macro generete anonymus structure.
+ *		For C compiler type of HashMap(int) != type of HashMap(int);
+ */
 #ifndef HASHMAP_H_
 #define HASHMAP_H_
 
@@ -6,7 +68,7 @@
 #include <string.h>
 
 #ifndef HMAPI
-#define HMAPI static inline
+#define HMAPI 
 #endif // HMAPI
 
 #define HASHMAP_INIT_CAPACITY 64
@@ -27,10 +89,29 @@ typedef struct {
 } MapBase_;
 
 /*
- * tmp value need for store V type data, and use it in functions.
+ * tmp and tmpref value need for store V type data, and use it in functions.
  */
-#define HashMap(V) struct { MapBase_ base; V tmp; }
+#define HashMap(V) struct { MapBase_ base; V tmp; V* tmpref; }
 
+#define hashmap_free(map) \
+	hashmap__free(&(map).base);
+
+#define hashmap_get(map, key) \
+	((map).tmpref = hashmap__get(&(map).base, (key)))
+
+#define hashmap_set(map, key, value)      \
+	do {                              \
+		(map).tmp = value;        \
+		hashmap__set(             \
+			&(map).base,      \
+			(key),            \
+			&(map).tmp,       \
+			sizeof((map).tmp) \
+		);                        \
+	} while (0)
+
+
+// Externs.
 HMAPI void* hashmap__get(MapBase_* base, const char* key);
 HMAPI void  hashmap__set(
 	MapBase_* base, const char* key, void* value, size_t value_size

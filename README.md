@@ -11,7 +11,7 @@ fields `data` which is pointer to `T`, `length` and `capacity`.
 Current vector api is:
 
 ```c
-Vector(Type); // Macro for readability.
+Vector(Type); // Macro vector structure generator.
 vector_free(vec); // Free vector data.
 
 // Push back value into vec, its auto init vec if its NULL.
@@ -28,7 +28,7 @@ vector_reserve(vec, cap); // Reserve capacity for vec.
 vector_find(vec, value, index);
 ```
 
-Example:
+Simple usage example:
 
 ```c
 #include "vector.h"
@@ -41,6 +41,48 @@ int main(void) {
 }
 ```
 
+## hashmap
+`hashmap.h` - Implementation of associative array aka hash table or hash map.
+Where keys are strings and generic values.
+
+Current hashmap api is:
+
+```c
+HashMap(Value_Type) // Macro hashmap structure generator.
+hashmap_free(map) // Free hash map data.
+
+/* 
+ * Set value by key into map, where key is const char*
+ * if map base NULL it init map.
+ */
+hashmap_set(map, key, value)
+
+/*
+ * Get pointer to value by key.
+ * If map base is NULL, return NULL.
+ * If key doesn't exists, return NULL.
+ */
+hashmap_get(map, key)
+```
+
+Simple usage example:
+
+```c
+#define HASHMAP_IMPLEMENTATION
+#include "hashmap.h"
+
+int main(void) {
+	HashMap(int) map = {0};
+	hashmap_set(map, "A", 15);
+	
+	int* v = hashmap_get(map, "A");	
+	// v usage...
+	return 0;
+}
+```
+
+More complicated documentation you can find by reading source code,
+and top level document comment.
+
 ## License
 Public domain.
-
